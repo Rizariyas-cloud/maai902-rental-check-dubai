@@ -1,0 +1,5 @@
+stratum,count
+"A: sim>=0.95, fields compatible",723
+"B: sim>=0.95, fields differ",4342
+"C: 0.90-0.95, fields compatible",17801
+"D: 0.90-0.95, fields differ",432007
