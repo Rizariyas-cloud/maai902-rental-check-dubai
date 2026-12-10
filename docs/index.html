@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rental Check Dubai</title>
+<meta name="description" content="Research prototype: browse Dubai rental listings with repost and consistency checks, and quoted tenancy rules.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+:root { --palm:#1F4D3A; --palm-2:#2C6650; --deep:#13342A; --sage:#E4ECE3; --sand:#F4EFE4; --paper:#FBF9F4; --ochre:#A8742A;
+        --ochre-soft:#F5E8D2; --rose:#9C3D2E; --rose-soft:#F6E1DC; --ink:#1D2420; --muted:#5E6660; --line:#E2DCCD; }
+body, .gradio-container { background: var(--paper) !important; color: var(--ink); font-family: 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif !important; }
+.gradio-container { max-width: 1240px !important; width: 100% !important; margin: 0 auto !important; padding-top: 0 !important; }
+.gradio-container > .main, .gradio-container .contain, .gradio-container .wrap.app { max-width: 1240px !important; margin: 0 auto !important; }
+footer { display: none !important; }
+.prose h1, .prose h2, .prose h3 { margin: 0; }
+
+/* header */
+.topbar { display:flex; align-items:center; justify-content:space-between; padding: 18px 6px 14px; }
+.brand { display:flex; align-items:center; gap:12px; }
+.brand b { font-family:'DM Serif Display', serif; font-weight:400; font-size:25px; color:var(--palm); letter-spacing:.2px; }
+.brand small { display:block; font-size:12.5px; color:var(--muted); margin-top:-2px; }
+.lang { font-size:14px; color:var(--palm); border:1px solid var(--line); border-radius:999px; padding:6px 14px; background:#fff; }
+
+/* hero */
+.hero { position:relative; overflow:hidden; border-radius:22px; background: linear-gradient(180deg, #F2EEE3 0%, #E9EFE7 100%); padding: 46px 48px 120px; min-height: 330px; }
+.hero h1 { font-family:'DM Serif Display', serif !important; font-weight:400 !important; font-size:54px !important; line-height:1.04 !important; color:var(--palm) !important; margin:0 0 16px !important; max-width: 12.5em; position:relative; z-index:2; }
+.hero p { font-size:17.5px; line-height:1.6; color:#33403A; max-width: 33em; margin:0 0 10px; position:relative; z-index:2; }
+.hero .ar { font-size:19px; color:var(--palm-2); direction: rtl; display:inline-block; position:relative; z-index:2; }
+.hero svg.city { position:absolute; right:0; bottom:0; width:66%; max-width:820px; height:auto; z-index:1; }
+.hero svg.lattice { position:absolute; right:22px; top:22px; width:150px; height:150px; opacity:.5; z-index:0; }
+
+/* search panel */
+.panel { box-sizing:border-box !important; width: calc(100% - 44px) !important; max-width: none !important; align-self: center !important; background:#fff !important; border:1px solid var(--line) !important; border-radius:20px !important; box-shadow: 0 10px 30px rgba(19,52,42,.08); margin: -78px auto 0 !important; position:relative; z-index:5; padding: 14px 18px 18px !important; }
+.panel > div { background: transparent !important; }
+button[role="tab"] { font-size:15.5px !important; font-weight:600 !important; color:var(--muted) !important; border:1px solid transparent !important; border-radius:999px !important; padding: 9px 18px !important; margin-right:6px !important; background: transparent !important; }
+button[role="tab"]:hover { color: var(--palm) !important; background: var(--sand) !important; }
+button[role="tab"][aria-selected="true"] { background: var(--palm) !important; color:#fff !important; }
+button[role="tab"][aria-selected="true"]::after { display:none !important; }
+.tab-wrapper, [role="tablist"] { border-bottom: none !important; }
+
+.searchrow { gap: 12px !important; align-items: stretch !important; }
+.searchrow textarea, .searchrow input { font-size:17px !important; padding: 15px 16px !important; border-radius:14px !important; border:1px solid var(--line) !important; background:#fff !important; }
+.go button, button.go { background: var(--palm) !important; color:#fff !important; border:none !important; border-radius:14px !important; font-weight:600 !important; font-size:16.5px !important; min-height: 54px; }
+.go button:hover, button.go:hover { background: var(--deep) !important; }
+button.ex, .examples button, .gallery button { border-radius:999px !important; background: var(--sand) !important; border:1px solid var(--line) !important; color:#33403A !important; font-size:14px !important; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--ochre) !important; outline-offset: 2px; }
+
+/* filters */
+.filters { background: var(--paper) !important; border:1px solid var(--line) !important; border-radius:16px !important; padding: 16px 16px 6px !important; }
+.filters h3 { font-family:'DM Serif Display', serif; font-weight:400; font-size:22px; color: var(--palm); margin: 0 0 6px; }
+.filters label span, .filters .label-wrap span { color: var(--ink) !important; font-weight:600 !important; font-size:14.5px !important; }
+.filters input[type=radio]:checked { accent-color: var(--palm); }
+.filters input[type=range] { accent-color: var(--palm); }
+
+/* results */
+.reshead { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin: 4px 0 14px; flex-wrap: wrap; }
+.reshead h2 { font-family:'DM Serif Display', serif; font-weight:400; font-size:28px; color:var(--palm); }
+.reshead p { margin:4px 0 0; color: var(--muted); font-size:15px; }
+.legend { font-size:13px; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; }
+.grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 16px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:16px; padding: 16px 18px 14px; display:flex; flex-direction:column; gap:8px; }
+.card .price { font-family:'DM Serif Display', serif; font-size:27px; color: var(--ink); line-height:1.1; }
+.card .price small { font-family:'IBM Plex Sans Arabic', sans-serif; font-size:13.5px; color:var(--muted); }
+.card .where { display:flex; gap:6px; align-items:center; font-weight:600; font-size:14.5px; color:#2B3530; }
+.card .facts { display:flex; gap:14px; font-size:14px; color:#37423C; }
+.card .facts span { display:inline-flex; align-items:center; gap:6px; }
+.card svg { flex: none; }
+.chip { display:inline-block; font-size:12.5px; padding:3px 10px; border-radius:999px; background: var(--sand); color:#45504A; border:1px solid var(--line); }
+.badge { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; padding:4px 10px; border-radius:999px; width: fit-content; }
+.badge.repost { background: var(--ochre-soft); color: #7A5214; }
+.badge.check { background: var(--rose-soft); color: var(--rose); }
+.badge.reuse { background: var(--sage); color: var(--palm); }
+.card .foot { display:flex; justify-content:space-between; align-items:center; margin-top:4px; padding-top:10px; border-top:1px solid #EFEADF; }
+.card a.view { color: var(--palm); font-weight:600; font-size:14.5px; text-decoration:none; border:1px solid var(--palm); border-radius:10px; padding:6px 12px; }
+.card a.view:hover { background: var(--palm); color:#fff; }
+.card .match { font-size:12.5px; color:var(--muted); }
+.why { font-size:13px; color:#5B4A2E; line-height:1.4; }
+
+/* other tabs */
+.verdict { border-radius:14px; padding:14px 18px; margin: 4px 0 14px; font-size:16px; line-height:1.5; }
+.verdict.warn { background: var(--ochre-soft); }
+.verdict.ok { background: var(--sage); }
+.verdict.info { background: var(--sand); }
+.match-row { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-bottom:10px; display:grid; grid-template-columns: 1fr 220px; gap:16px; align-items:center; }
+.bar { height:8px; background:#EFEADF; border-radius:999px; overflow:hidden; }
+.bar i { display:block; height:100%; background: var(--palm-2); border-radius:999px; }
+.bar.hot i { background: var(--ochre); }
+.score { font-size:13px; color:var(--muted); margin-top:5px; }
+.finding { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:10px; }
+.finding q { display:block; margin-top:8px; color:var(--muted); font-style:italic; }
+blockquote.quote { margin:0 0 12px; padding:16px 20px; background:#fff; border:1px solid var(--line); border-radius:14px; font-family:'DM Serif Display', serif; font-size:19px; line-height:1.5; color:var(--ink); }
+blockquote.quote sup { font-family:'IBM Plex Sans Arabic', sans-serif; color: var(--palm); font-weight:700; font-size:12px; }
+.src { font-size:14px; line-height:1.7; color:#37423C; }
+.src a, a.lnk { color: var(--palm); font-weight:600; }
+
+/* footer */
+.foot-band { margin-top: 26px; border-radius: 18px; background: var(--deep); color:#DDE7DF; padding: 22px 26px; display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; font-size:13.5px; line-height:1.6; }
+.foot-band, .foot-band div { color:#DDE7DF !important; }
+.foot-band b { color:#fff; font-family:'DM Serif Display', serif; font-weight:400; font-size:18px; }
+
+
+/* per-listing checks */
+.status { font-size:12.5px; font-weight:700; letter-spacing:.2px; padding:5px 10px; border-radius:10px; width: fit-content; }
+.status.warn { background: var(--rose-soft); color: var(--rose); }
+.status.ok { background: var(--sage); color: var(--palm); }
+.card.flagged { border-color: #E3C3B9; box-shadow: inset 4px 0 0 var(--rose); }
+.flags { display:flex; flex-direction:column; gap:8px; margin-top:2px; }
+.flag { display:flex; flex-direction:column; gap:4px; font-size:13px; line-height:1.45; color:#37423C; background: var(--paper); border:1px solid #EFEADF; border-radius:10px; padding:8px 10px; }
+.flag a { color: var(--palm); font-weight:600; }
+.flag q { display:block; margin-top:4px; color: var(--muted); font-style: italic; }
+h4.sub { font-family:'DM Serif Display', serif; font-weight:400; font-size:20px; color: var(--palm); margin: 18px 0 8px; }
+
+@media (max-width: 760px) {
+  .hero { padding: 28px 22px 140px; } .hero h1 { font-size: 36px !important; } .hero svg.city { width: 100%; }
+  .panel { margin: -60px 6px 0 !important; } .match-row { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 18px 30px; box-sizing: border-box !important; }
+*, *::before, *::after { box-sizing: border-box; }
+.panel { width: calc(100% - 44px); }
+.tabbar { display:flex; gap:4px; flex-wrap:wrap; margin-bottom: 14px; }
+button[role="tab"] { cursor:pointer; font-family: inherit; }
+.searchrow { display:flex; gap:12px; flex-wrap:wrap; }
+.searchrow input { flex: 1 1 320px; font-family:inherit; outline:none; }
+.searchrow input:focus { border-color: var(--palm) !important; }
+button.go { padding: 0 30px; cursor:pointer; font-family:inherit; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin: 12px 0 4px; align-items:center; }
+.chips .lab { font-size:13px; color:var(--muted); margin-right:4px; }
+button.ex { padding: 6px 13px; cursor:pointer; font-family:inherit; }
+button.ex:hover { border-color: var(--palm) !important; color: var(--palm) !important; }
+button.ex.on { background: var(--palm) !important; color:#fff !important; border-color: var(--palm) !important; }
+.layout { display:grid; grid-template-columns: 260px 1fr; gap: 20px; margin-top: 16px; align-items:start; }
+.filters .grp { margin: 10px 0 14px; }
+.filters .grp > b { display:block; font-size:14px; margin-bottom:7px; color: var(--ink); }
+.seg { display:flex; flex-wrap:wrap; gap:6px; }
+.seg label { cursor:pointer; }
+.seg input { position:absolute; opacity:0; pointer-events:none; }
+.seg span { display:inline-block; font-size:13.5px; padding:5px 11px; border-radius:999px; border:1px solid var(--line); background:#fff; color:#33403A; }
+.seg input:checked + span { background: var(--palm); color:#fff; border-color: var(--palm); }
+.seg input:focus-visible + span { outline: 3px solid var(--ochre); outline-offset: 2px; }
+.filters select { width:100%; font: inherit; font-size:14px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:#fff; }
+.filters input[type=range] { width:100%; }
+.filters .hint { font-size:12.5px; color:var(--muted); }
+.more { margin: 18px auto 0; display:block; }
+.static-note { font-size:13px; color:var(--muted); margin: 10px 0 0; }
+.exlist { display:grid; grid-template-columns: repeat(auto-fill, minmax(230px,1fr)); gap:10px; margin-bottom: 16px; }
+.exbtn { text-align:left; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; cursor:pointer; font: inherit; font-size:14px; color: var(--ink); line-height:1.4; }
+.exbtn:hover, .exbtn.on { border-color: var(--palm); box-shadow: inset 3px 0 0 var(--palm); }
+.inputs { background: var(--paper); border:1px solid var(--line); border-radius:14px; padding:12px 16px; font-size:14px; margin-bottom:12px; line-height:1.6; }
+.inputs i { color: var(--muted); }
+.q-title { font-family:'DM Serif Display', serif; font-size:21px; color: var(--palm); margin: 4px 0 12px; }
+[hidden] { display:none !important; }
+.seg input:checked + span { color:#fff !important; }
+html, body { overflow-x: hidden; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .lang { display:none; } .hero svg.lattice { display:none; } .panel { width:auto !important; margin: -60px 6px 0 !important; padding: 12px !important; }
+  .wrap { padding: 0 10px 24px; } .searchrow input { flex-basis: 100%; } button.go { width: 100%; min-height: 48px; } .foot-band { padding: 18px; } }
+</style></head>
+<body><div class="gradio-container wrap">
+<div class="topbar"><div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#1F4D3A" stroke-width="2"><path d="M5 36h30M10 36V18h6v18M16 36V8l4-5 4 5v28M24 36V14h6v22"/></svg><div><b>Rental Check Dubai</b><small>Read the listing twice, call once</small></div></div>
+<div class="lang">English / العربية</div></div>
+<div class="hero"><svg class="lattice" viewBox="0 0 150 150" aria-hidden="true"><g fill="none" stroke="#1F4D3A" stroke-width="1" opacity=".35">
+<path d="M75 5 L145 75 L75 145 L5 75 Z M75 30 L120 75 L75 120 L30 75 Z M75 55 L95 75 L75 95 L55 75 Z M5 5 L145 145 M145 5 L5 145"/></g></svg><svg class="city" viewBox="0 0 820 260" aria-hidden="true" fill="none" stroke="#1F4D3A" stroke-linejoin="round">
+  <g stroke-width="1.6" opacity=".9">
+    <!-- Burj Khalifa -->
+    <path d="M430 220 V150 h8 V112 h7 V78 h6 V48 h4 V22 h2 V4 h1 V22 h2 V48 h4 V78 h6 V112 h7 V150 h8 V220"/>
+    <path d="M445 150 V220 M458 112 V220 M451 78 v142" stroke-width=".8" opacity=".5"/>
+    <!-- Burj Al Arab sail -->
+    <path d="M118 220 V96 c40 18 62 60 66 124" /><path d="M118 96 l-6 -14 M118 120 c22 10 34 36 38 100" stroke-width=".9"/>
+    <!-- Emirates towers -->
+    <path d="M590 220 V92 l14 -26 l10 26 V220 M626 220 V118 l11 -20 l9 20 V220"/>
+    <!-- Cayan-style twisted tower -->
+    <path d="M520 220 V110 c6 -6 14 -6 20 0 V220 M520 140 c6 4 14 4 20 0 M520 170 c6 -4 14 -4 20 0 M520 196 c6 4 14 4 20 0" stroke-width="1.2"/>
+    <!-- Dubai Frame -->
+    <path d="M330 220 V120 h46 V220 M338 220 V128 h30 V220"/>
+    <!-- mid-rise blocks -->
+    <path d="M200 220 V150 h30 V220 M236 220 V132 h24 V220 M266 220 V164 h26 V220 M296 220 V140 h22 V220 M384 220 V158 h30 V220 M486 220 V146 h26 V220 M552 220 V160 h28 V220 M656 220 V136 h28 V220 M690 220 V170 h34 V220 M730 220 V150 h22 V220 M760 220 V176 h40 V220"/>
+    <path d="M206 160 h18 M206 172 h18 M206 184 h18 M242 144 h12 M242 156 h12 M242 168 h12 M662 150 h16 M662 162 h16 M662 174 h16" stroke-width=".7" opacity=".55"/>
+  </g>
+  <!-- water -->
+  <path d="M60 222 H820" stroke-width="1.6"/>
+  <path d="M110 232 h120 M300 232 h90 M430 232 h40 M520 232 h150 M700 232 h80 M160 242 h60 M380 242 h120 M560 242 h90 M240 252 h70 M450 252 h60" stroke-width="1" opacity=".45"/>
+  <!-- palm -->
+  <g stroke-width="1.8">
+    <path d="M792 260 c-6 -50 -2 -96 8 -132"/>
+    <path d="M800 128 c-20 -18 -48 -20 -70 -6 M800 128 c-12 -26 -36 -40 -60 -40 M800 128 c0 -26 8 -48 26 -62 M800 128 c18 -14 22 -24 20 -40 M800 128 c-30 -2 -54 10 -66 28"/>
+    <path d="M736 122 l6 -8 M748 112 l4 -9 M760 106 l3 -9 M752 92 l5 -7 M768 96 l3 -8 M812 80 l7 -4 M816 96 l7 -2 M742 146 l4 8 M756 140 l3 9" stroke-width="1.1" opacity=".7"/>
+  </g>
+</svg>
+<h1>Check a Dubai rental listing before you call</h1>
+<p>Browse <span data-n></span> apartment listings from Bayut. Every result has been checked for reposts and for text that disagrees with its details, so you know what to verify. Tenancy rules are quoted from official Dubai sources.</p>
+<div class="ar">تحقّق من إعلان الإيجار قبل أن تتصل</div></div>
+
+<div class="panel">
+  <div class="tabbar" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="find">Find a home</button>
+    <button role="tab" aria-selected="false" data-tab="check">Check a listing</button>
+    <button role="tab" aria-selected="false" data-tab="rules">Tenancy rules</button>
+  </div>
+
+  <section id="tab-find">
+    <div class="searchrow"><input id="q" class="go-in" type="search" placeholder="What are you looking for? e.g. furnished 1 bedroom in JVC under 6k per month" aria-label="Search"><button class="go" id="go">Search</button></div>
+    <div class="chips"><span class="lab">Try one of these</span>
+      <button class="ex" data-q="furnished 1 bedroom in JVC under 6k per month">furnished 1 bedroom in JVC under 6k per month</button>
+      <button class="ex" data-q="unfurnished 2 bedroom under 100k">unfurnished 2 bedroom under 100k</button>
+      <button class="ex" data-q="studio in Arjan">studio in Arjan</button>
+      <button class="ex" data-q="2 bedroom in Dubai Marina">2 bedroom in Dubai Marina</button></div>
+    <p class="static-note">This page reads bedrooms, budget (per year, or per month with "per month"), area and furnishing from your search. The live demo also ranks results by meaning with Multilingual-E5.</p>
+  </section>
+
+  <section id="tab-check" hidden>
+    <div class="verdict info">Both checks run together: <b>is it a repost?</b> and <b>does the text add up with the details?</b> On this page you can open the results of ready-made examples. The live demo checks any listing you paste, in English or Arabic.</div>
+    <div class="exlist" id="exlist"></div>
+    <div id="checkout"></div>
+  </section>
+
+  <section id="tab-rules" hidden>
+    <div class="chips" id="qlist"><span class="lab">Choose a question</span></div>
+    <div id="ruleout"></div>
+  </section>
+</div>
+
+<div id="find-results">
+<div class="layout">
+  <aside class="filters">
+    <h3>Filters</h3>
+    <div class="grp"><b>Bedrooms</b><div class="seg" data-name="beds"></div></div>
+    <div class="grp"><b>Max rent per year (AED)</b><input type="range" id="budget" min="30000" max="400000" step="1000" value="400000"><div class="hint" id="budgetlab">No limit</div></div>
+    <div class="grp"><b>Area</b><select id="area"><option>Any</option></select></div>
+    <div class="grp"><b>Furnishing</b><div class="seg" data-name="furn"></div></div>
+    <div class="grp"><b>Checks</b><div class="seg" data-name="show"></div></div>
+    <div class="grp"><b>Sort by</b><div class="seg" data-name="sort"></div></div>
+  </aside>
+  <main id="out"></main>
+</div></div>
+
+<div class="foot-band"><div><b>Rental Check Dubai</b><br>Research prototype for MAAI902, University of Wollongong in Dubai.<br><span data-n></span> listings collected from Bayut <span data-coll></span>. Static version: checks were computed in advance.</div>
+<div style="max-width:520px">Flags mean please verify, never fraud. Rules answers are quoted from Dubai Law No. 26 of 2007, Decree No. 43 of 2013 and the Dubai Land Department, and are not legal advice. Code: <a href="https://github.com/Rizariyas-cloud/maai902-rental-check-dubai" style="color:#fff">GitHub</a>.</div></div>
+</div>
+
+<script>
+const PIN = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1F4D3A" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`, BED = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="1.8"><path d="M3 18V7M3 13h18v5M21 18v-3a3 3 0 0 0-3-3h-8v4"/><circle cx="7" cy="10.5" r="1.8"/></svg>`, AREA = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>`;
+const PRICE_CAP = 400000;
+let D = null, shown = 24;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = v => v == null ? "Price not stated" : "AED " + Math.round(v).toLocaleString("en-US");
+const roomsWord = r => r == null ? "Bedrooms not stated" : (r === 0 ? "Studio" : r + " bed");
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
+
+function seg(name, opts, val) {
+  const box = document.querySelector(`.seg[data-name="${name}"]`);
+  box.innerHTML = opts.map(o => `<label><input type="radio" name="${name}" value="${esc(o)}" ${o === val ? "checked" : ""}><span>${esc(o)}</span></label>`).join("");
+  box.addEventListener("change", render);
+}
+const val = name => document.querySelector(`input[name="${name}"]:checked`).value;
+const setVal = (name, v) => { const el = document.querySelector(`input[name="${name}"][value="${v}"]`); if (el) el.checked = true; };
+
+const NUMWORD = {one:1, two:2, three:3, four:4, five:5};
+function parseQuery(q) {
+  const ql = q.toLowerCase(), f = {};
+  const m = ql.match(/\b(\d|one|two|three|four|five)[\s\-]*(?:bed(?:room)?s?|br|bhk)\b/);
+  if (/\bstudio\b/.test(ql)) f.rooms = 0; else if (m) f.rooms = /\d/.test(m[1]) ? +m[1] : NUMWORD[m[1]];
+  if (/\bun[\s\-]?furnished\b/.test(ql)) f.furn = "unfurnished"; else if (/\bsemi[\s\-]?furnished\b/.test(ql)) f.furn = "semi-furnished"; else if (/\bfurnished\b/.test(ql)) f.furn = "furnished";
+  const b = ql.match(/(?:under|below|less than|max(?:imum)?|up to|budget|<)\s*(?:aed\s*)?(\d+(?:[.,]\d+)?)\s*(k|thousand)?/);
+  if (b) { const v = parseFloat(b[1].replace(",", "")) * (b[2] ? 1000 : 1); f.monthly = /\b(?:per\s+month|a\s+month|monthly|\/\s*month|pm|p\.m\.)\b/.test(ql); f.max = f.monthly ? v * 12 : v; }
+  const areas = [...D.meta.areas].sort((a, b) => b.length - a.length);
+  for (const a of areas) {
+    const names = [a.replace(/\s*\([^)]*\)/g, "").toLowerCase(), ...[...a.matchAll(/\(([^)]+)\)/g)].map(x => x[1].toLowerCase())];
+    if (names.some(n => n && new RegExp("\\b" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(ql))) { f.area = a; break; }
+  }
+  return f;
+}
+
+function applyQuery() {
+  const f = parseQuery($("#q").value || "");
+  if ("rooms" in f) setVal("beds", f.rooms === 0 ? "Studio" : (f.rooms >= 4 ? "4+" : String(f.rooms)));
+  if (f.furn === "furnished" || f.furn === "unfurnished") setVal("furn", cap(f.furn));
+  if (f.max) { $("#budget").value = Math.min(PRICE_CAP, Math.max(30000, Math.round(f.max))); }
+  if (f.area) $("#area").value = f.area;
+  shown = 24; render(f);
+  document.getElementById("find-results").scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+const status = fl => { const n = fl.filter(x => x.k === "repost" || x.k === "check").length;
+  return n ? `<div class='status warn'>Please verify · ${n} check${n > 1 ? "s" : ""} flagged</div>` : "<div class='status ok'>No flags from the checks</div>"; };
+const flagList = fl => "<div class='flags'>" + fl.map(x => `<div class='flag ${x.k}'><span class='badge ${x.k}'>${esc(x.l)}</span><div>${x.h}</div></div>`).join("") + "</div>";
+
+function render(fq) {
+  const beds = val("beds"), furn = val("furn"), show = val("show"), sort = val("sort");
+  const budget = +$("#budget").value, area = $("#area").value;
+  $("#budgetlab").textContent = budget >= PRICE_CAP ? "No limit" : "Up to AED " + budget.toLocaleString("en-US") + " a year";
+  let L = D.listings.filter(l => {
+    if (beds !== "Any") { if (beds === "Studio" ? l.r !== 0 : beds === "4+" ? !(l.r >= 4) : l.r !== +beds) return false; }
+    if (furn !== "Any" && l.f !== furn.toLowerCase()) return false;
+    if (budget < PRICE_CAP && !(l.p != null && l.p <= budget)) return false;
+    if (area !== "Any" && l.nb !== area) return false;
+    const v = l.flags.some(x => x.k === "repost" || x.k === "check");
+    if (show === "Only listings to verify" && !v) return false;
+    if (show === "Only listings with no flags" && v) return false;
+    return true; });
+  const nVerify = L.filter(l => l.flags.some(x => x.k === "repost" || x.k === "check")).length;
+  if (sort === "Largest") L.sort((a, b) => (b.a ?? -1) - (a.a ?? -1)); else L.sort((a, b) => (a.p ?? 1e12) - (b.p ?? 1e12));
+  const parts = [];
+  if (beds !== "Any") parts.push(beds === "Studio" ? "studios" : beds + "-bedroom homes");
+  if (furn !== "Any") parts.push(furn.toLowerCase());
+  if (area !== "Any") parts.push("in " + area);
+  if (budget < PRICE_CAP) parts.push("up to AED " + budget.toLocaleString("en-US") + " a year" + (fq && fq.monthly ? " (monthly budget × 12)" : ""));
+  const said = parts.length ? "Showing " + parts.join(", ") : "Showing all listings";
+  let h = `<div class='reshead'><div><h2>Matching homes</h2><p>${esc(said)}. ${L.length} match, ${nVerify} of them flagged to verify.</p></div>
+    <div class='legend'><span class='badge repost'>Possible repost</span><span class='badge check'>Does not add up</span><span class='badge reuse'>Shared wording</span></div></div>`;
+  if (!L.length) { $("#out").innerHTML = h + "<div class='verdict info'>No homes match these filters. Raise the budget, choose another area, or set a filter back to Any.</div>"; return; }
+  h += "<div class='grid'>" + L.slice(0, shown).map(l => {
+    const fl = l.flags, flagged = fl.some(x => x.k === "repost" || x.k === "check");
+    const size = l.a != null ? Math.round(l.a).toLocaleString("en-US") + " sq ft" : "size n/a";
+    return `<div class="card${flagged ? " flagged" : ""}">${status(fl)}
+      <div class="price">${esc(fmt(l.p))} <small>/ year</small></div>
+      <div class="where">${PIN}${esc(l.nb)}</div>
+      <div class="facts"><span>${BED}${esc(roomsWord(l.r))}</span><span>${AREA}${esc(size)}</span>${l.f ? `<span class='chip'>${esc(cap(l.f))}</span>` : ""}</div>
+      ${fl.length ? flagList(fl) : ""}
+      <div class="foot"><a class="view" href="${esc(l.url)}" target="_blank" rel="noopener">View on Bayut</a><span class="match">ID ${esc(l.id)}</span></div></div>`; }).join("") + "</div>";
+  if (L.length > shown) h += `<button class="go more" id="more">Show more (${L.length - shown} left)</button>`;
+  $("#out").innerHTML = h;
+  const mb = $("#more"); if (mb) mb.onclick = () => { shown += 24; render(fq); };
+}
+
+function tabs() {
+  document.querySelectorAll('button[role="tab"]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('button[role="tab"]').forEach(x => x.setAttribute("aria-selected", x === b));
+    ["find", "check", "rules"].forEach(t => $("#tab-" + t).hidden = t !== b.dataset.tab);
+    $("#find-results").hidden = b.dataset.tab !== "find";
+  });
+}
+
+function checkTab() {
+  $("#exlist").innerHTML = D.checks.map((c, i) => `<button class="exbtn" data-i="${i}">${esc(c.label)}</button>`).join("");
+  $("#exlist").onclick = e => {
+    const b = e.target.closest(".exbtn"); if (!b) return;
+    document.querySelectorAll(".exbtn").forEach(x => x.classList.toggle("on", x === b));
+    const c = D.checks[+b.dataset.i];
+    const row = (k, v) => v ? `<div><b>${k}:</b> ${esc(v)}</div>` : "";
+    $("#checkout").innerHTML = `<div class="inputs">${row("Title", c.title)}<div><b>Description:</b> ${c.text.includes("hidden") ? "<i>" + esc(c.text) + "</i>" : esc(c.text)}</div>
+      ${row("Bedrooms", c.rooms)}${row("Furnishing", c.furn)}${row("Yearly rent (AED)", c.price)}${row("Size (sq ft)", c.area)}</div>` + c.html;
+  };
+}
+
+function rulesTab() {
+  $("#qlist").insertAdjacentHTML("beforeend", D.rag.map((r, i) => `<button class="ex" data-i="${i}">${esc(r.q)}</button>`).join(""));
+  $("#qlist").onclick = e => {
+    const b = e.target.closest("button.ex"); if (!b) return;
+    document.querySelectorAll("#qlist button.ex").forEach(x => x.classList.toggle("on", x === b));
+    const r = D.rag[+b.dataset.i];
+    $("#ruleout").innerHTML = `<div class="q-title">${esc(r.q)}</div>` + r.html;
+  };
+}
+
+fetch("data.json").then(r => r.json()).then(d => {
+  D = d;
+  document.querySelectorAll("[data-n]").forEach(e => e.textContent = d.meta.n.toLocaleString("en-US"));
+  document.querySelectorAll("[data-coll]").forEach(e => e.textContent = d.meta.collected);
+  seg("beds", ["Any", "Studio", "1", "2", "3", "4+"], "Any");
+  seg("furn", ["Any", "Furnished", "Unfurnished"], "Any");
+  seg("show", ["All listings", "Only listings to verify", "Only listings with no flags"], "All listings");
+  seg("sort", ["Lowest price", "Largest"], "Lowest price");
+  $("#area").insertAdjacentHTML("beforeend", d.meta.areas.map(a => `<option>${esc(a)}</option>`).join(""));
+  ["#area"].forEach(s => $(s).addEventListener("change", () => { shown = 24; render(); }));
+  $("#budget").addEventListener("input", () => { shown = 24; render(); });
+  document.querySelectorAll(".seg").forEach(s => s.addEventListener("change", () => { shown = 24; }));
+  $("#go").onclick = applyQuery;
+  $("#q").addEventListener("keydown", e => { if (e.key === "Enter") applyQuery(); });
+  document.querySelectorAll("#tab-find .chips .ex").forEach(b => b.onclick = () => { $("#q").value = b.dataset.q; resetFilters(); applyQuery(); });
+  tabs(); checkTab(); rulesTab(); render();
+}).catch(err => { $("#out").innerHTML = "<div class='verdict info'>Could not load data.json. Open this page through GitHub Pages (or a local web server), not as a file.</div>"; });
+
+function resetFilters() { setVal("beds", "Any"); setVal("furn", "Any"); $("#budget").value = PRICE_CAP; $("#area").value = "Any"; }
+</script>
+</body></html>
